@@ -893,6 +893,7 @@ const contentInstall = createContentInstall({ router, handleError, appEvents })
 provideContentInstall(contentInstall)
 const {
 	instances: contentInstallInstances,
+	loaders: contentInstallAllLoaders,
 	compatibleLoaders: contentInstallLoaders,
 	gameVersions: contentInstallGameVersions,
 	loading: contentInstallLoading,
@@ -2254,6 +2255,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	<ContentInstallModal
 		ref="modInstallModal"
 		:instances="contentInstallInstances"
+		:loaders="contentInstallAllLoaders"
 		:compatible-loaders="contentInstallLoaders"
 		:game-versions="contentInstallGameVersions"
 		:loading="contentInstallLoading"
