@@ -42,11 +42,13 @@ const props = withDefaults(
 		lockedBy?: string | null
 		variant?: 'flat' | 'cards'
 		showTitle?: boolean
+		revealSection?: (section: HTMLElement) => void
 	}>(),
 	{
 		lockedBy: null,
 		variant: 'flat',
 		showTitle: false,
+		revealSection: undefined,
 	},
 )
 
@@ -228,7 +230,11 @@ function isSectionOpen(section: BrowseFilterSection) {
 function revealOpenedSection(section: BrowseFilterSection, event: TransitionEvent) {
 	if (event.propertyName !== 'grid-template-rows' || !isSectionOpen(section)) return
 	const sectionElement = event.currentTarget as HTMLElement
-	sectionElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+	if (props.revealSection) {
+		props.revealSection(sectionElement)
+	} else {
+		sectionElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+	}
 }
 
 function setSectionOpen(section: BrowseFilterSection, open: boolean) {
