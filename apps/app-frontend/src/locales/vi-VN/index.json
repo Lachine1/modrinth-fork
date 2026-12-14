@@ -1097,9 +1097,6 @@
   "app.library.instance.action.delete": {
     "message": "Xóa"
   },
-  "app.library.instance.action.duplicate": {
-    "message": "Nhân bản bản cài đặt"
-  },
   "app.library.instance.action.open-folder": {
     "message": "Mở thư mục"
   },
@@ -3640,9 +3637,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Không thể nhân bản khi đang cài đặt."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Nhân bản bản cài đặt"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Tạo một bản sao của bản cài đặt này, bao gồm thế giới, cấu hình, mod và các dữ liệu khác."

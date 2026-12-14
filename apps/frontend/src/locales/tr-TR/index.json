@@ -1829,9 +1829,6 @@
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "<b>{withdrawLimit}</b> çekme limitinizi kadarını kullandınız. Daha fazla çekmek için vergi formunu gerekir."
   },
-  "dashboard.discord-roles.banner.body": {
-    "message": "{roles} için uygunsun. Discord hesabını Modrinth üzerinden bağla, bizde bunları otomatik olarak senkronize edelim."
-  },
   "dashboard.discord-roles.banner.cta": {
     "message": "Discord bağla"
   },
@@ -3900,7 +3897,7 @@
     "message": "Moderasyon"
   },
   "project.modpack-archive-warning.description": {
-    "message": "Bu mod paketini içe aktarma işlemi bozuk olabilir"
+    "message": "Bu mod paketini içe aktarma işlemi bozuk olabilir."
   },
   "project.modpack-archive-warning.title": {
     "message": "Bu mod paketi bir dışa aktarma hatası sırasında yayınlandı"
@@ -4011,7 +4008,7 @@
     "message": "İçerik Uyarıları"
   },
   "project.settings.disclosures.derivative.description": {
-    "message": "Projeniz başka bir projenin türeviyse, örneğin bir çatalsa (fork) veya önemli miktarda başka birinin çalışmasını içeriyorsa bunu etkinleştirmeniz gerekir."
+    "message": "Projeniz başka bir projenin türeviyse (örneğin bir fork olması veya başkasına ait önemli miktarda çalışma içermesi gibi) bunu etkinleştirmelisiniz."
   },
   "project.settings.disclosures.derivative.link-label": {
     "message": "Orijinal çalışmaya bağlantı"
@@ -4092,7 +4089,7 @@
     "message": "Telemetri bildirimi en az bir veri toplama türünü listelemelidir."
   },
   "project.settings.disclosures.system-interactions.description": {
-    "message": "Projeniz kullanıcının sisteminde şunların dışında bir şeyler okuyor veya yazıyorsa bunu etkinleştirmelisiniz..."
+    "message": "Projeniz kullanıcının sisteminde şunların dışında bir şeyler okuyor veya yazıyorsa bunu etkinleştirmelisiniz."
   },
   "project.settings.disclosures.system-interactions.note-label": {
     "message": "Harici sistem etkileşimlerini açıklayın"
@@ -4341,7 +4338,7 @@
     "message": "Bazı içerikler dahil edilemez"
   },
   "project.settings.permissions.info-banner.description": {
-    "message": "Modrinth üzerinde barındırılmayan bir içerik ekliyorsanız, bunun nereden geldiğini bize bildirmeniz ve yeniden dağıtma izniniz olduğunu doğrulamanız gerekir. Emin değilseniz... <link>Daha fazla bilgi edinmek için tıklayın!</link>"
+    "message": "Eğer Modrinth'te barındırılmayan içerik ekliyorsanız, bu içeriğin nereden geldiğini ve dosyaları dağıtmak için yetkininize sahip olduğunuzu bize bildirmelisiniz. Bunu nasıl doğru bir şekilde yapacağınızı öğrenmek için <link>rehberimizi</link> inceleyin!"
   },
   "project.settings.permissions.info-banner.title": {
     "message": "Dağıtım izinleri hakkında bilgi edinin"
@@ -4970,6 +4967,12 @@
   "settings.account.email.action.save": {
     "message": "Epostayı kaydet"
   },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "{email} adresine bir onay bağlantısı gönderdik. Bağlantıyı açtığınızda hesap e-postanız değişecektir."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Gelen kutunuzu kontrol edin"
+  },
   "settings.account.email.field.label": {
     "message": "Eposta adresi"
   },
@@ -5302,9 +5305,6 @@
   },
   "settings.authorizations.unofficial-disclosure": {
     "message": "Bu uygulama, ismine rağmen hiçbir şekilde Modrinth ile bağlı değildir."
-  },
-  "settings.billing.charges.title": {
-    "message": "Past charges"
   },
   "settings.billing.expires": {
     "message": "Son kullanma tarihi {date}"

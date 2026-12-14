@@ -1850,9 +1850,6 @@
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "出金限度額の <b>{withdrawLimit}</b> に達しました。これ以上の額を出金するには、納税申告書類を記入する必要があります。"
   },
-  "dashboard.discord-roles.banner.body": {
-    "message": "あなたは {roles}の資格を持っています。Modrinth 経由であなたのDiscordアカウントをリンクすると、自動的に同期されます。"
-  },
   "dashboard.discord-roles.banner.cta": {
     "message": "Discordをリンクする"
   },
@@ -3722,6 +3719,9 @@
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "あなたのプロジェクトはModrinthのスタッフにより{status, select, rejected {却下} withheld {保留} other {{status}}}されました。ほとんどの場合、スタッフからのメッセージに対応した後、再審査を申請することができます。"
   },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "あなたの提出物は撤回されました。"
+  },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "公開チェックリストに記載されている必須手順を踏んでいる必要があります！"
   },
@@ -4135,6 +4135,15 @@
   },
   "project.moderation.title": {
     "message": "管理"
+  },
+  "project.moderation.withdraw.button": {
+    "message": "レビューから引き出します"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "プロジェクトの準備ができていない場合、または審査を受けたくない場合は、審査キューから削除することができます。 プロジェクトを再度送信すると、モデレーションキューに現在のポジションは保持されません。"
+  },
+  "project.moderation.withdraw.title": {
+    "message": "このプロジェクトをレビューから撤回しますか？"
   },
   "project.modpack-archive-warning.description": {
     "message": "この.mrpackのインポートが壊れている可能性があります。"
@@ -4554,7 +4563,7 @@
     "message": "ユーザーから直接支援を受け取れるよう、寄付先のリンクを追加してください。"
   },
   "project.settings.links.issues": {
-    "message": "課題トラッカー"
+    "message": "問題の報告と追跡"
   },
   "project.settings.links.issues-description": {
     "message": "ユーザーがプロジェクトに関するバグ、問題、懸念事項を報告できる場所。"
@@ -5726,8 +5735,8 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "このアプリは、その名前に反して、Modrinthとは一切関係ありません。"
   },
-  "settings.billing.charges.title": {
-    "message": "過去の請求"
+  "settings.billing.charges.retry": {
+    "message": "再試行"
   },
   "settings.billing.expires": {
     "message": "有効期限: {date}"
@@ -5875,6 +5884,9 @@
   },
   "settings.billing.resubscribe": {
     "message": "再加入"
+  },
+  "settings.billing.retry": {
+    "message": "再試行"
   },
   "settings.billing.since": {
     "message": "加入日: {date}"
@@ -6244,6 +6256,9 @@
   },
   "thread.message.thread-reopened": {
     "message": "スレッドを再開しました。"
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "プロジェクトを審査から撤退させました。"
   },
   "ui.latest-news-row.latest-news": {
     "message": "Modrinthの最新ニュース"

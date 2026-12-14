@@ -1854,7 +1854,7 @@
     "message": "Vous avez atteint votre limite de retrait de <b>{withdrawLimit}</b>. Vous devez remplir un formulaire fiscal pour effectuer un retrait supplémentaire."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Vous êtes éligible aux rôles {roles}. Associez votre compte Discord via Modrinth et nous les synchroniserons automatiquement."
+    "message": "Vous êtes éligible pour l' {roles} {count, plural, one {rôle} other {rôles}} sur Discord. Associez votre compte Discord via Modrinth et nous synchroniserons {count, plural, one {ça} other {eux}} automatiquement."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Associer Discord"
@@ -3689,6 +3689,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "Cette organisation n'a pas encore de projet. Souhaitez-vous en <create-link>créer un</create-link> ?"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "Retour à la page d'organisation"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Modifier une organisation"
+  },
+  "organization.settings.organization-page": {
+    "message": "Page d'organisation"
+  },
   "project-member-header.error-decline": {
     "message": "Échec du refus de l’invitation à l’équipe"
   },
@@ -5381,6 +5390,12 @@
   "settings.account.email.action.save": {
     "message": "Enregistrer l'e-mail"
   },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "Nous avons envoyé un lien de confirmation à {email}. L'e-mail de votre compte changera une fois que vous l'aurez ouvert."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Vérifiez votre boîte de réception"
+  },
   "settings.account.email.field.label": {
     "message": "Adresse e-mail"
   },
@@ -5738,8 +5753,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Cette application n'est pas affiliée avec Modrinth de quelque manière que ce soit, malgré le nom."
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "Retour aux paramètres de facturation"
+  },
+  "settings.billing.charges.load-error": {
+    "message": "Impossible de charger les frais."
+  },
+  "settings.billing.charges.loading": {
+    "message": "Chargement des frais..."
+  },
+  "settings.billing.charges.none": {
+    "message": "Pas de frais"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Vos frais pour l'année sélectionnée apparaîtront ici."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "Dernier mois"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "Ce mois-ci"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Réessayez"
+  },
   "settings.billing.charges.title": {
-    "message": "Charges passées"
+    "message": "Frais"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "Voir tous les frais"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "Tous les ans"
   },
   "settings.billing.expires": {
     "message": "Expire le {date}"
@@ -5752,6 +5797,9 @@
   },
   "settings.billing.interval.year": {
     "message": "an"
+  },
+  "settings.billing.load-error": {
+    "message": "Certaines informations de facturation n'ont pas pu être chargées."
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Navigation sans publicité sur modrinth.com et Modrinth App"
@@ -5837,6 +5885,9 @@
   "settings.billing.pyro.cpu": {
     "message": "{shared} processeurs partagés (pics jusqu’à {bursts} processeurs)"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "Inactif"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "Un serveur lié n’a pas pu être trouvé pour cet abonnement. Il y a plusieurs explications possibles. Si vous venez d’acheter votre serveur, c’est normal. Il peut prendre jusqu’à une heure pour que votre serveur soit provisionné. Sinon, si vous avez acheté ce serveur il y a un certain temps, il a probablement été suspendu depuis. Si ce n’est pas ce à quoi vous vous attendiez, veuillez contacter le support Modrinth avec les informations suivantes :"
   },
@@ -5888,6 +5939,9 @@
   "settings.billing.resubscribe": {
     "message": "Se réabonner"
   },
+  "settings.billing.retry": {
+    "message": "Réessayez"
+  },
   "settings.billing.since": {
     "message": "Depuis {date}"
   },
@@ -5902,6 +5956,12 @@
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Passe à la facturation {interval, select, monthly {mensuelle} yearly {annuelle} other {{interval}}} le {date}"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "Vous n'avez pas de frais à venir."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Frais à venir"
   },
   "settings.billing.update-method": {
     "message": "Mettre à jour le moyen de paiement"

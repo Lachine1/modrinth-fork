@@ -1241,9 +1241,6 @@
   "app.library.instance.action.delete": {
     "message": "削除"
   },
-  "app.library.instance.action.duplicate": {
-    "message": "インスタンスを複製"
-  },
   "app.library.instance.action.hide-from-library": {
     "message": "ライブラリから隠す"
   },
@@ -4258,9 +4255,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.locked": {
     "message": "ロックされたインスタンスは複製できません。"
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "インスタンスを複製"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "ワールド、設定、Mod等を含めたインスタンスのコピーを作成します。"

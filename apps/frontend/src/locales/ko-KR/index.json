@@ -563,6 +563,9 @@
   "app-marketing.download.download-rpm": {
     "message": "RPM 다운로드"
   },
+  "app-marketing.download.download-rpm-arm64": {
+    "message": "RPM(ARM64) 다운로드"
+  },
   "app-marketing.download.flathub": {
     "message": "Flathub에서 받기"
   },
@@ -817,6 +820,12 @@
   },
   "auth.create-account.username.placeholder": {
     "message": "사용자 이름 입력"
+  },
+  "auth.oauth.opening.description": {
+    "message": "{provider}에서 로그인은 완료해주세요"
+  },
+  "auth.oauth.opening.title": {
+    "message": "{provider} 여는 중..."
   },
   "auth.reauthenticate.2fa.description": {
     "message": "인증 앱에서 받은 6자리 코드나 백업 코드 중 하나를 입력하세요."
@@ -1834,9 +1843,6 @@
   },
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "귀하의 <b>{withdrawLimit}</b> 출금 한도를 모두 사용하셨습니다. 추가 출금을 위해서는 세금 신고서를 작성하셔야 합니다."
-  },
-  "dashboard.discord-roles.banner.body": {
-    "message": "{roles} 역할을 획득하실 수 있습니다. Modrinth에 Discord 계정을 연동하시면 자동으로 동기화됩니다."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Discord 링크"
@@ -2989,6 +2995,9 @@
   },
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "Modrinth+ 로 업그레이드"
+  },
+  "layout.nav.use-signed-out": {
+    "message": "로그아웃됨"
   },
   "layout.publish.email-verification-required.description": {
     "message": "Modrinth에 개시하기 전 이메일에서 승인해야 합니다."
@@ -5689,9 +5698,6 @@
   },
   "settings.authorizations.unofficial-disclosure": {
     "message": "이 앱은 이름과 달리 Modrinth와 아무런 관련이 없습니다."
-  },
-  "settings.billing.charges.title": {
-    "message": "과거 결제 내역"
   },
   "settings.billing.expires": {
     "message": "{date} 만료"

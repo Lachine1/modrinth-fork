@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "무시"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "상세 정보 보기"
+  },
   "app.action-bar.install.open-instance": {
     "message": "인스턴스 열기"
   },
@@ -409,6 +412,12 @@
   },
   "app.download-manager.title": {
     "message": "다운로드 관리자"
+  },
+  "app.error.copied-debug-info": {
+    "message": "복사됨"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "디버그 정보 보기"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "백업 폴더 열기"
@@ -1232,9 +1241,6 @@
   "app.library.instance.action.delete": {
     "message": "삭제"
   },
-  "app.library.instance.action.duplicate": {
-    "message": "인스턴스 복제"
-  },
   "app.library.instance.action.hide-from-library": {
     "message": "라이브러리에서 숨기기"
   },
@@ -1463,6 +1469,9 @@
   "app.modal.install-to-play.reviewed-files": {
     "message": "Modrinth에 게시되지 않은 파일은 검증되지 않았습니다."
   },
+  "app.modal.install-to-play.sandbox-and-install": {
+    "message": "샌드박스에서 실행 및 설치"
+  },
   "app.modal.install-to-play.shared-instance": {
     "message": "인스턴스 공유됨"
   },
@@ -1522,6 +1531,9 @@
   },
   "app.modal.update-to-play.update-required": {
     "message": "업데이트 필요"
+  },
+  "app.modal.update-to-play.update-required-description": {
+    "message": "<name>{name}</name>을 플레이 하려면 업데이트가 필요합니다. 게임을 실행하려면 최신 버전으로 업데이트 하세요."
   },
   "app.nav.add-account": {
     "message": "계정 추가"
@@ -2468,6 +2480,9 @@
   "app.settings.game-options.setting.hostile-volume.label": {
     "message": "적대적 생명체"
   },
+  "app.settings.game-options.setting.improved-fog.label": {
+    "message": "안개 향상"
+  },
   "app.settings.game-options.setting.improved-transparency.label": {
     "message": "개선된 투명성"
   },
@@ -2642,6 +2657,9 @@
   "app.settings.game-options.setting.key-quick-actions.label": {
     "message": "빠른 동작"
   },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "레시피/거래 반복"
+  },
   "app.settings.game-options.setting.key-right.label": {
     "message": "오른쪽으로 이동"
   },
@@ -2764,6 +2782,9 @@
   },
   "app.settings.game-options.setting.players-volume.label": {
     "message": "플레이어"
+  },
+  "app.settings.game-options.setting.prefer-dxgi-present.label": {
+    "message": "DXGI Present 우선 사용"
   },
   "app.settings.game-options.setting.prioritize-chunk-updates.label": {
     "message": "청크 업데이트 우선순위"
@@ -2918,8 +2939,20 @@
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord 활동 상태"
   },
+  "app.settings.privacy.telemetry.installation-id.title": {
+    "message": "설치 ID"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id": {
+    "message": "설치 ID 초기화"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id.success.title": {
+    "message": "설치 ID 초기화"
+  },
   "app.settings.privacy.telemetry.title": {
     "message": "원격 분석"
+  },
+  "app.settings.resource-management.always-show-copy-details.title": {
+    "message": "항상 상세 정보 표시"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "캐시가 재구축될 때까지 앱 불러오기가 느려질 수 있습니다."
@@ -3086,6 +3119,27 @@
   "app.settings.resource-management.store.unused.label": {
     "message": "미사용됨"
   },
+  "app.settings.sandbox.description": {
+    "message": "샌드박스 환경으로 인스턴스를 실행하며 모드의 접근 항목을 제한."
+  },
+  "app.settings.sandbox.disable.confirm": {
+    "message": "샌드박스 비활성화"
+  },
+  "app.settings.sandbox.disable.risk.account.title": {
+    "message": "Minecraft 계정 가져오기"
+  },
+  "app.settings.sandbox.folders.add": {
+    "message": "추가"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "폴더 찾아보기"
+  },
+  "app.settings.sandbox.folders.placeholder": {
+    "message": "폴더 경로..."
+  },
+  "app.settings.sandbox.settings-title": {
+    "message": "샌드박스 설정"
+  },
   "app.settings.sidebar.label.instance-defaults": {
     "message": "인스턴스 기본 설정"
   },
@@ -3175,6 +3229,9 @@
   },
   "app.settings.synced-options.game-settings.button": {
     "message": "게임 설정 편집"
+  },
+  "app.settings.synced-options.game-settings.conflict-text": {
+    "message": "최신 설정을 불러왔습니다. 변경 사항을 확인 후 다시 저장하세요."
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "이 설정은 어딘가에서 변경되었습니다"
@@ -4037,6 +4094,15 @@
   "instance.settings.sidebar.label.instance": {
     "message": "인스턴스"
   },
+  "instance.settings.source.app-settings": {
+    "message": "앱 설정"
+  },
+  "instance.settings.source.customize": {
+    "message": "사용자 설정"
+  },
+  "instance.settings.source.reset-to-defaults": {
+    "message": "기본값으로 재설정"
+  },
   "instance.settings.synced-options.data-override": {
     "message": "이 재정의를 꺼서 동기화된 데이터를 편집합니다."
   },
@@ -4102,9 +4168,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.locked": {
     "message": "잠긴 인스턴스는 복제할 수 없습니다."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "인스턴스 복제"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "인스턴스의 복사본을 생성합니다. 세계, 설정, 모드, 기타 등등도 함께 복사됩니다."
@@ -4250,6 +4313,9 @@
   "instance.settings.tabs.sharing": {
     "message": "공유"
   },
+  "instance.settings.tabs.synced-options.app-settings": {
+    "message": "앱 설정"
+  },
   "instance.settings.tabs.synced-options.command-history": {
     "message": "명령어 기록 동기화 해제"
   },
@@ -4276,6 +4342,9 @@
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "앱 설정에서 게임 설정 동기화가 꺼져 있습니다."
+  },
+  "instance.settings.tabs.synced-options.heading": {
+    "message": "동기화된 설정"
   },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "교체되는 버전은 변경 전에 백업됩니다."

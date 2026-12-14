@@ -1799,9 +1799,6 @@
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "Bạn đã sử dụng hết giới hạn rút tiền <b>{withdrawLimit}</b>. Bạn cần hoàn thành biểu mẫu thuế để rút thêm."
   },
-  "dashboard.discord-roles.banner.body": {
-    "message": "Bạn đủ điều kiện cho vai trò {roles}. Hãy liên kết tài khoản Discord với Modrinth và chúng tôi sẽ đồng bộ chúng tự động."
-  },
   "dashboard.discord-roles.banner.cta": {
     "message": "Liên kết với Discord"
   },
@@ -3016,6 +3013,9 @@
   },
   "moderation.keybinds.reset-default": {
     "message": "Đặt lại về mặc định"
+  },
+  "moderation.keybinds.transfer.copied": {
+    "message": "Đã sao chép!"
   },
   "moderation.moderate": {
     "message": "Kiểm duyệt"
@@ -5311,9 +5311,6 @@
   },
   "settings.authorizations.unofficial-disclosure": {
     "message": "Ứng dụng này không liên kết với Modrinth dưới bất kỳ hình thức nào, bất kể tên gọi của nó."
-  },
-  "settings.billing.charges.title": {
-    "message": "Khoản phí trước đây"
   },
   "settings.billing.expires": {
     "message": "Hết hạn {date}"

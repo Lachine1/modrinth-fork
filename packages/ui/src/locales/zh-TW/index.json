@@ -5735,6 +5735,9 @@
   "servers.audit-log.event.user-removed": {
     "defaultMessage": "已撤銷 <target-user></target-user> 的存取權"
   },
+  "servers.audit-log.event.world-data-reset": {
+    "defaultMessage": "重設世界資料"
+  },
   "servers.audit-log.scope.server": {
     "defaultMessage": "伺服器"
   },
@@ -6569,20 +6572,104 @@
   "servers.play.card.app.title": {
     "defaultMessage": "使用 Modrinth App 遊玩"
   },
+  "servers.play.invites-unavailable": {
+    "defaultMessage": "當操作正在進行或達到玩家限制時，邀請不可用。"
+  },
+  "servers.play.permission": {
+    "defaultMessage": "您無權分享這個世界。"
+  },
+  "servers.play.players-error": {
+    "defaultMessage": "無法載入受邀玩家"
+  },
+  "servers.play.players.actions": {
+    "defaultMessage": "動作"
+  },
+  "servers.play.players.all": {
+    "defaultMessage": "全部"
+  },
   "servers.play.players.avatar-alt": {
     "defaultMessage": "{username} 的顯示圖片"
+  },
+  "servers.play.players.joined": {
+    "defaultMessage": "加入時間"
+  },
+  "servers.play.players.last-played": {
+    "defaultMessage": "最後遊玩"
+  },
+  "servers.play.players.loading": {
+    "defaultMessage": "正在載入使用者..."
+  },
+  "servers.play.players.method.direct": {
+    "defaultMessage": "直接邀請"
+  },
+  "servers.play.players.method.link": {
+    "defaultMessage": "分享連結"
+  },
+  "servers.play.players.never": {
+    "defaultMessage": "從未"
+  },
+  "servers.play.players.pending": {
+    "defaultMessage": "待回應"
+  },
+  "servers.play.players.revoke-access": {
+    "defaultMessage": "撤銷存取權"
+  },
+  "servers.play.players.revoke-access-for": {
+    "defaultMessage": "撤銷 {username} 的存取權"
   },
   "servers.play.players.search-users": {
     "defaultMessage": "搜尋 {count} 位使用者..."
   },
+  "servers.play.players.title": {
+    "defaultMessage": "受邀玩家"
+  },
   "servers.play.players.username": {
     "defaultMessage": "使用者名稱"
+  },
+  "servers.play.preview-error": {
+    "defaultMessage": "無法重新整理變更，請在發布前再試一次。"
+  },
+  "servers.play.push-and-play": {
+    "defaultMessage": "推送更新並遊玩"
+  },
+  "servers.play.push-restart-and-play": {
+    "defaultMessage": "推送、重新啟動並遊玩"
+  },
+  "servers.play.refreshing-preview": {
+    "defaultMessage": "正在重新整理變更…"
+  },
+  "servers.play.remove-description": {
+    "defaultMessage": "從這個共用實例中刪除 {username}？ 這並不禁止它們進入 Minecraft 伺服器。"
   },
   "servers.play.remove-player": {
     "defaultMessage": "移除玩家"
   },
   "servers.play.retry": {
     "defaultMessage": "重試"
+  },
+  "servers.play.share-changes-play-body": {
+    "defaultMessage": "啟動伺服器將向所有受邀玩家推送這些更改。 他們將被要求在下次播放時更新他們的實例。"
+  },
+  "servers.play.start-failed": {
+    "defaultMessage": "伺服器在準備好之前就停止了。 在再次嘗試之前檢查控制台。"
+  },
+  "servers.play.start-timeout": {
+    "defaultMessage": "伺服器啟動時間太長。 在再次嘗試之前檢查控制台。"
+  },
+  "servers.play.unpublished-body": {
+    "defaultMessage": "推送更新以與玩家分享伺服器的內容變更。"
+  },
+  "servers.power.push-and-restart": {
+    "defaultMessage": "推送更新並重新啟動"
+  },
+  "servers.power.push-and-start": {
+    "defaultMessage": "推送更新並開始"
+  },
+  "servers.power.share-changes-restart-body": {
+    "defaultMessage": "重新啟動伺服器將向所有受邀玩家推送這些更改。 他們將被要求在下次播放時更新他們的實例。"
+  },
+  "servers.power.share-changes-start-body": {
+    "defaultMessage": "啟動伺服器將向所有受邀玩家推送這些更改。 他們將被要求在下次播放時更新他們的實例。"
   },
   "servers.purchase.notification.success.text": {
     "defaultMessage": "你已成功完成 Modrinth Hosting 的購買程序。"
@@ -6812,6 +6899,9 @@
   "servers.settings.support.resuspend.button": {
     "defaultMessage": "立即取消解除"
   },
+  "servers.settings.support.resuspend.description": {
+    "defaultMessage": "這將提前終止對 {name} 的暫時解除停權。這個伺服器將立即被再次停權。"
+  },
   "servers.settings.support.resuspend.error-title": {
     "defaultMessage": "無法取消解除停權"
   },
@@ -6827,6 +6917,12 @@
   "servers.settings.support.suspend-server": {
     "defaultMessage": "將伺服器停權"
   },
+  "servers.settings.support.suspension-lifted.power-allowed": {
+    "defaultMessage": "在解除停權期間，允許執行電源動作。"
+  },
+  "servers.settings.support.suspension-lifted.power-blocked": {
+    "defaultMessage": "在解除停權期間，禁止執行電源動作。"
+  },
   "servers.settings.support.suspension-lifted.suspended-again": {
     "defaultMessage": "將在{time}再次停權"
   },
@@ -6839,8 +6935,14 @@
   "servers.setup.onboarding.invite.copy-failed": {
     "defaultMessage": "無法複製連結"
   },
+  "servers.setup.onboarding.invite.description": {
+    "defaultMessage": "分享此連結，他們可以使用他們需要播放的所有內容建立共享實例，直接從您的伺服器管理！"
+  },
   "servers.setup.onboarding.invite.done": {
     "defaultMessage": "完成"
+  },
+  "servers.setup.onboarding.invite.invite-later": {
+    "defaultMessage": "隨時從伺服器的「遊玩」頁面邀請更多玩家。"
   },
   "servers.setup.onboarding.invite.preparing": {
     "defaultMessage": "正在準備邀請連結..."
@@ -6850,6 +6952,9 @@
   },
   "servers.setup.onboarding.invite.title": {
     "defaultMessage": "邀請好友加入"
+  },
+  "servers.setup.onboarding.invite.unavailable": {
+    "defaultMessage": "邀請連結無法使用"
   },
   "servers.setup.onboarding.setup-server.button": {
     "defaultMessage": "設定伺服器"
@@ -6865,6 +6970,9 @@
   },
   "servers.setup.onboarding.step.configure-world.title": {
     "defaultMessage": "設定你的世界"
+  },
+  "servers.setup.onboarding.step.invite-friends.description": {
+    "defaultMessage": "使用連結邀請朋友到您的伺服器，讓他們從 Modrinth 應用程式一鍵加入。"
   },
   "servers.setup.onboarding.step.invite-friends.title": {
     "defaultMessage": "邀請好友"
@@ -6896,6 +7004,18 @@
   "servers.setup.uploading-modpack.header": {
     "defaultMessage": "正在上傳模組包"
   },
+  "servers.sharing-update.badge": {
+    "defaultMessage": "新更新"
+  },
+  "servers.sharing-update.blog": {
+    "defaultMessage": "在部落格了解關於<link>伺服器分享</link>的更多資訊。"
+  },
+  "servers.sharing-update.continue": {
+    "defaultMessage": "繼續"
+  },
+  "servers.sharing-update.description": {
+    "defaultMessage": "你現在可以直接在應用程式中與好友分享你的伺服器。當他們接受邀請後，我們會為他們建立一個由你的伺服器管理的實例。"
+  },
   "servers.sharing-update.get-server": {
     "defaultMessage": "取得伺服器"
   },
@@ -6905,11 +7025,23 @@
   "servers.sharing-update.pause": {
     "defaultMessage": "暫停影片"
   },
+  "servers.sharing-update.purchase-description": {
+    "defaultMessage": "取得伺服器並直接與好友分享。當他們在 Modrinth App 中接受邀請後，我們會為他們建立一個由你的伺服器管理的實例。"
+  },
+  "servers.sharing-update.resume": {
+    "defaultMessage": "繼續"
+  },
   "servers.sharing-update.skip": {
     "defaultMessage": "跳過"
   },
+  "servers.sharing-update.title": {
+    "defaultMessage": "與好友共遊伺服器"
+  },
   "servers.sharing-update.unmute": {
     "defaultMessage": "取消靜音影片"
+  },
+  "servers.sharing-update.watch": {
+    "defaultMessage": "查看"
   },
   "servers.suspend.modal.error-title": {
     "defaultMessage": "無法將伺服器停權"
@@ -6932,6 +7064,15 @@
   "servers.suspend.modal.success-title": {
     "defaultMessage": "伺服器已停權"
   },
+  "servers.suspend.modal.suspend-button": {
+    "defaultMessage": "將伺服器停權"
+  },
+  "servers.suspend.modal.warning-body": {
+    "defaultMessage": "{name} 將停止，其子域將被取消分配。 它的備份將在 60 天內刪除，除非它未暫停。"
+  },
+  "servers.suspend.modal.warning-header": {
+    "defaultMessage": "這個伺服器將停止運作"
+  },
   "settings.account.title": {
     "defaultMessage": "帳號和安全性"
   },
@@ -6944,14 +7085,47 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "已授權的應用程式"
   },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {5 天試用} monthly {月} quarterly {季} yearly {年} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "免費"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+ 稅"
+  },
   "settings.billing.charges.product.medal-trial": {
-    "defaultMessage": "Medal 伺服器試用方案"
+    "defaultMessage": "Modrinth Hosting - Medal 試用"
   },
   "settings.billing.charges.product.midas": {
     "defaultMessage": "Modrinth Plus"
   },
   "settings.billing.charges.product.pyro": {
     "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Modrinth 交易"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "已取消"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "失敗"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "免費試用"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "已付款"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "處理中"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "退款"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "即將產生"
   },
   "settings.billing.title": {
     "defaultMessage": "帳單及訂閱方案"
@@ -7791,13 +7965,13 @@
     "defaultMessage": "清除"
   },
   "time-frame-picker.custom-range": {
-    "defaultMessage": "自訂日期範圍..."
+    "defaultMessage": "自訂日期區間..."
   },
   "time-frame-picker.decrease-amount": {
     "defaultMessage": "減少時間範圍時長"
   },
   "time-frame-picker.empty-range": {
-    "defaultMessage": "未選取日期範圍。"
+    "defaultMessage": "未選取日期區間。"
   },
   "time-frame-picker.end-date": {
     "defaultMessage": "結束日期"

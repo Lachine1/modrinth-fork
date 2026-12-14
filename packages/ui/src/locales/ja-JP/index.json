@@ -7394,15 +7394,6 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "連携済アプリケーション"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "defaultMessage": "Medal Server トライアル"
-  },
-  "settings.billing.charges.product.midas": {
-    "defaultMessage": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "defaultMessage": "Modrinth Hosting"
-  },
   "settings.billing.title": {
     "defaultMessage": "請求とサブスクリプション"
   },
@@ -8354,6 +8345,15 @@
   "unknown-file-sandbox-notice.description": {
     "defaultMessage": "サンドボックスは Minecraft を隔離し、Mod の適用範囲を あなたの システムファイル、.minecraft フォルダ、および以下で当社または あなた が許可したものに限定します。サンドボックスが Mod に必要なアクセスをブロックした場合、一部の Mod は動作しない可能性があります。"
   },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "さらに詳しく"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "サンドボックスでModアクセスを制限する"
+  },
+  "unknown-file-warning-modal.dont-install": {
+    "defaultMessage": "インストールしない"
+  },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "この警告を今後表示しない"
   },
@@ -8380,6 +8380,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "Modrinth で公開されていないファイルは審査を受けていません。"
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "サンドボックス化してインストール"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "認識されないファイル"
