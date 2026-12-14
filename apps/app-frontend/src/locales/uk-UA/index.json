@@ -3464,12 +3464,6 @@
   "app.sidebar.playing-as": {
     "message": "Ігровий профіль"
   },
-  "app.skins.add-button": {
-    "message": "Додати скін"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Перетягніть сюди"
-  },
   "app.skins.apply-button": {
     "message": "Застосувати"
   },
@@ -3842,9 +3836,6 @@
   "friends.action.add-friend": {
     "message": "Додати друга"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} запит{count, plural, one { у} few {и в} many {ів у} other {у в}} друзі"
-  },
   "friends.add-friend.submit": {
     "message": "Надіслати запит у друзі"
   },
@@ -3898,9 +3889,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Пошук друзів…"
-  },
-  "friends.section.heading": {
-    "message": "{title} — {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Увійдіть в обліковий запис Modrinth</link>, щоб додати друзів і бачити, у що вони грають!"

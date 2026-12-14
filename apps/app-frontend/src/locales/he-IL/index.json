@@ -2108,9 +2108,6 @@
   "app.shared-instance.lock-notice.reason": {
     "message": "סיבה"
   },
-  "app.skins.add-button": {
-    "message": "הוסף סקין"
-  },
   "app.skins.apply-button": {
     "message": "החל"
   },
@@ -2219,9 +2216,6 @@
   "friends.action.add-friend": {
     "message": "הוספת חבר"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count, plural, one {בקשת חברות אחת} other {# בקשות חברות}}"
-  },
   "friends.add-friend.submit": {
     "message": "שליחת בקשת חברות"
   },
@@ -2272,9 +2266,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "חיפוש חברים..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "אפשר <link>להתחבר לחשבון Modrinth</link> כדי להוסיף חברים ולראות במה הם משחקים!"

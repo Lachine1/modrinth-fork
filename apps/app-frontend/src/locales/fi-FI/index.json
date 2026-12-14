@@ -977,12 +977,6 @@
   "app.settings.tabs.privacy": {
     "message": "Yksityisyys"
   },
-  "app.skins.add-button": {
-    "message": "Lisää ulkoasu"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Raahaa ja pudota"
-  },
   "app.skins.apply-button": {
     "message": "Käytä"
   },
@@ -1163,9 +1157,6 @@
   "friends.action.add-friend": {
     "message": "Lisää ystävä"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} ystävä{count, plural, one {pyyntö} other {pyyntöä}}"
-  },
   "friends.add-friend.submit": {
     "message": "Lähetä kaveripyyntö"
   },
@@ -1216,9 +1207,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Hae ystäviä..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Kirjaudu Modrinth-tilille</link> lisätäksesi ystäviä ja nähdäksesi mitä he pelaavat!"

@@ -3266,12 +3266,6 @@
   "app.sidebar.playing-as": {
     "message": "Játékfiók"
   },
-  "app.skins.add-button": {
-    "message": "Kinézet hozzáadása"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Húzd és ejtsd ide a fájlt"
-  },
   "app.skins.apply-button": {
     "message": "Alkalmaz"
   },
@@ -3641,9 +3635,6 @@
   "friends.action.add-friend": {
     "message": "Barát hozzáadása"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} barát {count, plural, other {kérelem}}"
-  },
   "friends.add-friend.submit": {
     "message": "Barátkérelem elküldése"
   },
@@ -3697,9 +3688,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Keresés a barátaid között..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Lépj be Modrinth fiókodba</link>, hogy felvehess barátokat és lásd mivel játszanak!"
