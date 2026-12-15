@@ -9,6 +9,70 @@
 			<SpinnerIcon v-else class="animate-spin" />
 			{{ formatMessage(messages.signInToMinecraft) }}
 		</Button>
+		<div class="flex flex-col gap-2">
+			<Button
+				v-if="!showCrackedForm"
+				class="w-full !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)]"
+				@click="showCrackedForm = true"
+			>
+				<UserIcon />
+				{{ formatMessage(messages.addCrackedAccount) }}
+			</Button>
+			<div v-else class="flex flex-col gap-2">
+				<Input
+					v-model="crackedUsername"
+					type="text"
+					:maxlength="16"
+					:placeholder="formatMessage(messages.crackedUsernamePlaceholder)"
+					wrapper-class="w-full"
+					@keyup.enter="addCrackedAccount"
+				/>
+				<Button
+					type="colored"
+					color="brand"
+					class="w-full"
+					:disabled="crackedBusy || crackedUsername.trim().length < 3"
+					@click="addCrackedAccount"
+				>
+					<SpinnerIcon v-if="crackedBusy" class="animate-spin" />
+					{{ formatMessage(messages.addCrackedAccount) }}
+				</Button>
+				<p class="m-0 text-xs text-secondary">
+					{{ formatMessage(messages.crackedDescription) }}
+				</p>
+			</div>
+			<Button
+				v-if="!showTokenForm"
+				class="w-full !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)]"
+				@click="showTokenForm = true"
+			>
+				<PlusIcon />
+				{{ formatMessage(messages.addTokenAccount) }}
+			</Button>
+			<div v-else class="flex flex-col gap-2">
+				<Input
+					v-model="tokenValue"
+					type="password"
+					autocomplete="off"
+					:placeholder="formatMessage(messages.tokenPlaceholder)"
+					wrapper-class="w-full"
+					@keyup.enter="addTokenAccount"
+				/>
+				<Button
+					type="colored"
+					color="brand"
+					class="w-full"
+					:disabled="tokenBusy || tokenValue.trim().length === 0"
+					@click="addTokenAccount"
+				>
+					<SpinnerIcon v-if="tokenBusy" class="animate-spin" />
+					{{ formatMessage(messages.addTokenAccount) }}
+				</Button>
+				<p class="m-0 text-xs text-secondary">
+					{{ formatMessage(messages.tokenDescription) }}
+				</p>
+			</div>
+		</div>
 	</div>
 	<Accordion
 		v-else
@@ -57,6 +121,13 @@
 						>
 							{{ account.profile.name }}
 						</p>
+						<span
+							v-if="account.cracked"
+							v-tooltip="formatMessage(messages.crackedDescription)"
+							class="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-secondary bg-surface-3"
+						>
+							{{ formatMessage(messages.crackedBadge) }}
+						</span>
 					</button>
 					<IconButton
 						v-tooltip="formatMessage(messages.removeAccount)"
@@ -80,6 +151,70 @@
 					<PlusIcon />
 					{{ formatMessage(messages.addAccount) }}
 				</Button>
+				<div class="flex flex-col gap-2">
+					<Button
+						v-if="!showCrackedForm"
+						class="w-full !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)]"
+						@click="showCrackedForm = true"
+					>
+						<UserIcon />
+						{{ formatMessage(messages.addCrackedAccount) }}
+					</Button>
+					<div v-else class="flex flex-col gap-2">
+						<Input
+							v-model="crackedUsername"
+							type="text"
+							:maxlength="16"
+							:placeholder="formatMessage(messages.crackedUsernamePlaceholder)"
+							wrapper-class="w-full"
+							@keyup.enter="addCrackedAccount"
+						/>
+						<Button
+							type="colored"
+							color="brand"
+							class="w-full"
+							:disabled="crackedBusy || crackedUsername.trim().length < 3"
+							@click="addCrackedAccount"
+						>
+							<SpinnerIcon v-if="crackedBusy" class="animate-spin" />
+							{{ formatMessage(messages.addCrackedAccount) }}
+						</Button>
+						<p class="m-0 text-xs text-secondary">
+							{{ formatMessage(messages.crackedDescription) }}
+						</p>
+					</div>
+					<Button
+						v-if="!showTokenForm"
+						class="w-full !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)]"
+						@click="showTokenForm = true"
+					>
+						<PlusIcon />
+						{{ formatMessage(messages.addTokenAccount) }}
+					</Button>
+					<div v-else class="flex flex-col gap-2">
+						<Input
+							v-model="tokenValue"
+							type="password"
+							autocomplete="off"
+							:placeholder="formatMessage(messages.tokenPlaceholder)"
+							wrapper-class="w-full"
+							@keyup.enter="addTokenAccount"
+						/>
+						<Button
+							type="colored"
+							color="brand"
+							class="w-full"
+							:disabled="tokenBusy || tokenValue.trim().length === 0"
+							@click="addTokenAccount"
+						>
+							<SpinnerIcon v-if="tokenBusy" class="animate-spin" />
+							{{ formatMessage(messages.addTokenAccount) }}
+						</Button>
+						<p class="m-0 text-xs text-secondary">
+							{{ formatMessage(messages.tokenDescription) }}
+						</p>
+					</div>
+				</div>
 			</div>
 		</div>
 	</Accordion>
@@ -93,6 +228,7 @@ import {
 	RadioButtonIcon,
 	SpinnerIcon,
 	TrashIcon,
+	UserIcon,
 } from '@modrinth/assets'
 import {
 	Accordion,
@@ -101,6 +237,7 @@ import {
 	defineMessages,
 	IconButton,
 	injectNotificationManager,
+	Input,
 	useVIntl,
 } from '@modrinth/ui'
 import type { Ref } from 'vue'
@@ -111,6 +248,8 @@ import { handleSevereError } from '@/composables/use-error.js'
 import {
 	get_default_user,
 	login as login_flow,
+	login_cracked,
+	login_with_token,
 	remove_user,
 	set_default_user,
 	users,
@@ -131,10 +270,17 @@ type MinecraftCredential = {
 		id: string
 		name: string
 	}
+	cracked?: boolean
 }
 
 const accounts: Ref<MinecraftCredential[]> = ref([])
 const loginDisabled = ref(false)
+const showCrackedForm = ref(false)
+const showTokenForm = ref(false)
+const crackedUsername = ref('')
+const crackedBusy = ref(false)
+const tokenValue = ref('')
+const tokenBusy = ref(false)
 const defaultUser = ref<string | undefined>()
 const equippedSkin = ref<Skin | null>(null)
 const equippedHeadUrl = ref<string>()
@@ -242,6 +388,32 @@ async function login() {
 	loginDisabled.value = false
 }
 
+async function addCrackedAccount() {
+	crackedBusy.value = true
+	const credentials = await login_cracked(crackedUsername.value.trim()).catch(handleError)
+
+	if (credentials) {
+		crackedUsername.value = ''
+		showCrackedForm.value = false
+		await setAccount(credentials)
+	}
+
+	crackedBusy.value = false
+}
+
+async function addTokenAccount() {
+	tokenBusy.value = true
+	const credentials = await login_with_token(tokenValue.value.trim()).catch(handleError)
+
+	if (credentials) {
+		tokenValue.value = ''
+		showTokenForm.value = false
+		await setAccount(credentials)
+	}
+
+	tokenBusy.value = false
+}
+
 async function logout(id: string) {
 	await remove_user(id).catch(handleError)
 	await refreshValues()
@@ -282,6 +454,36 @@ const messages = defineMessages({
 	signInToMinecraft: {
 		id: 'minecraft-account.sign-in',
 		defaultMessage: 'Sign in to Minecraft',
+	},
+	addCrackedAccount: {
+		id: 'minecraft-account.add-cracked-account',
+		defaultMessage: 'Add cracked account',
+	},
+	crackedUsernamePlaceholder: {
+		id: 'minecraft-account.cracked-username-placeholder',
+		defaultMessage: 'Username',
+	},
+	crackedDescription: {
+		id: 'minecraft-account.cracked-description',
+		defaultMessage:
+			'Offline account with no Microsoft sign-in. Only works on servers running in offline mode.',
+	},
+	crackedBadge: {
+		id: 'minecraft-account.cracked-badge',
+		defaultMessage: 'Cracked',
+	},
+	addTokenAccount: {
+		id: 'minecraft-account.add-token-account',
+		defaultMessage: 'Add with refresh token',
+	},
+	tokenPlaceholder: {
+		id: 'minecraft-account.token-placeholder',
+		defaultMessage: 'Microsoft refresh token',
+	},
+	tokenDescription: {
+		id: 'minecraft-account.token-description',
+		defaultMessage:
+			'Paste a Microsoft refresh token to exchange it for a Minecraft session, or a Minecraft access token to use directly.',
 	},
 })
 </script>

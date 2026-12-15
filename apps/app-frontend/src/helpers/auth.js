@@ -34,6 +34,26 @@ export async function login() {
 }
 
 /**
+ * Add an offline ("cracked") account under the given username, without any
+ * Microsoft or Mojang authentication.
+ *
+ * @param {string} username
+ */
+export async function login_cracked(username) {
+	return await invoke('plugin:auth|login_cracked', { username })
+}
+
+/**
+ * Add an account from a Microsoft refresh token (exchanged for a Minecraft
+ * session) or a Minecraft services access token.
+ *
+ * @param {string} token
+ */
+export async function login_with_token(token) {
+	return await invoke('plugin:auth|login_with_token', { token })
+}
+
+/**
  * Retrieves the default user
  * @return {Promise<UUID | undefined>}
  */

@@ -131,21 +131,6 @@
   "app.action-bar.view-logs": {
     "message": "View logs"
   },
-  "app.ads-consent.accept": {
-    "message": "Accept all"
-  },
-  "app.ads-consent.body": {
-    "message": "Ads make Modrinth possible and fund creator payouts. Our partners may store or access cookies in the app to personalize ads and measure performance."
-  },
-  "app.ads-consent.manage": {
-    "message": "Manage preferences"
-  },
-  "app.ads-consent.reject": {
-    "message": "Reject all"
-  },
-  "app.ads-consent.title": {
-    "message": "Your privacy and how ads support Modrinth"
-  },
   "app.appearance-settings.compact-mode.description": {
     "message": "Display library instances in a compact row layout."
   },
@@ -2954,9 +2939,6 @@
   "app.settings.operating-system.macos": {
     "message": "macOS"
   },
-  "app.settings.privacy.ads-consent.intro": {
-    "message": "Ads make Modrinth possible and fund creator payouts. Our partners may store or access cookies in the app to personalize ads and measure performance. You can opt out or manage your preferences below."
-  },
   "app.settings.privacy.discord-rich-presence.description": {
     "message": "Show Modrinth App as your current activity on Discord. This does not affect Rich Presence added to instances by mods. Requires an app restart."
   },
@@ -3508,24 +3490,6 @@
   },
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "Clear the app cache?"
-  },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "Copied"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "Copy ad details"
-  },
-  "app.settings.troubleshooting.report-ad.description": {
-    "message": "Seen an inappropriate or offensive ad? Copy its details while it's showing and send them to <support>Modrinth Support</support>. We'll review it and remove it."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "Wait for the ad to load, then try again."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "No ad found"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "Report an ad"
   },
   "app.shared-instance-publish.preparing": {
     "message": "Preparing update…"
@@ -4676,6 +4640,21 @@
   "minecraft-account.add-account": {
     "message": "Add account"
   },
+  "minecraft-account.add-cracked-account": {
+    "message": "Add cracked account"
+  },
+  "minecraft-account.add-token-account": {
+    "message": "Add with refresh token"
+  },
+  "minecraft-account.cracked-badge": {
+    "message": "Cracked"
+  },
+  "minecraft-account.cracked-description": {
+    "message": "Offline account with no Microsoft sign-in. Only works on servers running in offline mode."
+  },
+  "minecraft-account.cracked-username-placeholder": {
+    "message": "Username"
+  },
   "minecraft-account.label": {
     "message": "Minecraft account"
   },
@@ -4690,6 +4669,24 @@
   },
   "minecraft-account.sign-in": {
     "message": "Sign in to Minecraft"
+  },
+  "minecraft-account.token-description": {
+    "message": "Paste a Microsoft refresh token to exchange it for a Minecraft session, or a Minecraft access token to use directly."
+  },
+  "minecraft-account.token-placeholder": {
+    "message": "Microsoft refresh token"
+  },
+  "minecraft-required.add-cracked-account": {
+    "message": "Use a cracked account"
+  },
+  "minecraft-required.add-token-account": {
+    "message": "Sign in with refresh token"
+  },
+  "minecraft-required.cracked-description": {
+    "message": "Offline account with no Microsoft sign-in. Only works on servers running in offline mode."
+  },
+  "minecraft-required.cracked-username-placeholder": {
+    "message": "Username"
   },
   "minecraft-required.description": {
     "message": "You need a Microsoft account that owns Minecraft before you can launch and play."
@@ -4711,6 +4708,12 @@
   },
   "minecraft-required.sign-in": {
     "message": "Sign in to Microsoft"
+  },
+  "minecraft-required.token-description": {
+    "message": "Paste a Microsoft refresh token to exchange it for a Minecraft session, or a Minecraft access token to use directly."
+  },
+  "minecraft-required.token-placeholder": {
+    "message": "Microsoft refresh token"
   },
   "modal.modrinth-account-required.browser-description": {
     "message": "A new tab opened to sign in. Complete the sign in there, then return to the app."

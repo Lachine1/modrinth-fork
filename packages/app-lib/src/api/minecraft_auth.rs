@@ -51,6 +51,44 @@ pub async fn finish_login(
     Ok(credentials)
 }
 
+async fn mark_minecraft_login() {
+    if let Err(error) =
+        crate::onboarding_checklist::mark_logged_into_minecraft().await
+    {
+        tracing::warn!(
+            "Failed to mark Minecraft login in onboarding checklist: {error}"
+        );
+    }
+}
+
+/// Adds an offline ("cracked") account under `username`, without any
+/// Microsoft or Mojang authentication.
+#[tracing::instrument]
+pub async fn login_cracked(username: &str) -> crate::Result<Credentials> {
+    let state = State::get().await?;
+
+    let credentials =
+        crate::state::login_cracked(username, &state.pool).await?;
+
+    mark_minecraft_login().await;
+
+    Ok(credentials)
+}
+
+/// Adds an account from a Microsoft refresh token (exchanged for a Minecraft
+/// session) or a Minecraft services access token (used directly).
+#[tracing::instrument(skip(token))]
+pub async fn login_with_token(token: &str) -> crate::Result<Credentials> {
+    let state = State::get().await?;
+
+    let credentials =
+        crate::state::login_with_token(token, &state.pool).await?;
+
+    mark_minecraft_login().await;
+
+    Ok(credentials)
+}
+
 #[tracing::instrument]
 pub async fn get_default_user() -> crate::Result<Option<uuid::Uuid>> {
     let state = State::get().await?;

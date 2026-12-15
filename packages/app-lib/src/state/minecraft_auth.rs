@@ -361,6 +361,167 @@ pub async fn login_finish(
     Ok(credentials)
 }
 
+/// Derives the classic offline ("cracked") player UUID for `username`,
+/// matching Java's `UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(UTF_8))`:
+/// an MD5 digest with the version-3 and IETF variant bits forced.
+pub fn offline_uuid(username: &str) -> Uuid {
+    let mut digest: [u8; 16] =
+        md5::compute(format!("OfflinePlayer:{username}").as_bytes()).into();
+    digest[6] = (digest[6] & 0x0f) | 0x30;
+    digest[8] = (digest[8] & 0x3f) | 0x80;
+    Uuid::from_bytes(digest)
+}
+
+fn validate_cracked_username(username: &str) -> crate::Result<String> {
+    let username = username.trim();
+    anyhow::ensure!(
+        (3..=16).contains(&username.len())
+            && username
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'_'),
+        "Invalid Minecraft username: must be 3-16 characters of letters, numbers, or underscores"
+    );
+    Ok(username.to_string())
+}
+
+/// Adds an offline ("cracked") account under `username`. No Microsoft or
+/// Mojang authentication is performed and the account never expires; servers
+/// in offline mode accept it, premium-only servers will reject it.
+#[tracing::instrument]
+pub async fn login_cracked(
+    username: &str,
+    exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
+) -> crate::Result<Credentials> {
+    let username = validate_cracked_username(username)?;
+
+    let credentials = Credentials {
+        offline_profile: MinecraftProfile {
+            id: offline_uuid(&username),
+            name: username,
+            ..MinecraftProfile::default()
+        },
+        access_token: "0".to_string(),
+        refresh_token: String::new(),
+        expires: Utc::now() + Duration::days(3650),
+        active: true,
+    };
+
+    credentials.upsert(exec).await?;
+
+    Ok(credentials)
+}
+
+fn is_minecraft_access_token(token: &str) -> bool {
+    token.starts_with("eyJ") && token.matches('.').count() == 2
+}
+
+/// Adds an account from an existing token, auto-detecting the kind: a
+/// Microsoft refresh token is exchanged for a Minecraft session (and the
+/// rotated refresh token stored for future renewals), while a Minecraft
+/// services access token (JWT) is used directly until it expires.
+#[tracing::instrument(skip(token))]
+pub async fn login_with_token(
+    token: &str,
+    exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
+) -> crate::Result<Credentials> {
+    let token = token.trim();
+    anyhow::ensure!(!token.is_empty(), "Token is empty");
+
+    if is_minecraft_access_token(token) {
+        login_with_access_token(token, exec).await
+    } else {
+        login_with_refresh_token(token, exec).await
+    }
+}
+
+#[tracing::instrument(skip(access_token))]
+pub async fn login_with_access_token(
+    access_token: &str,
+    exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
+) -> crate::Result<Credentials> {
+    let profile = minecraft_profile(access_token).await?;
+
+    let credentials = Credentials {
+        offline_profile: MinecraftProfile {
+            id: profile.id,
+            name: profile.name.clone(),
+            ..MinecraftProfile::default()
+        },
+        access_token: access_token.to_string(),
+        refresh_token: String::new(),
+        expires: Utc::now() + Duration::days(3650),
+        active: true,
+    };
+
+    credentials.upsert(exec).await?;
+
+    Ok(credentials)
+}
+
+#[tracing::instrument(skip(refresh_token))]
+pub async fn login_with_refresh_token(
+    refresh_token: &str,
+    exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
+) -> crate::Result<Credentials> {
+    let mut credentials =
+        credentials_from_refresh_token(refresh_token, exec).await?;
+
+    let online_profile = credentials
+        .online_profile()
+        .await
+        .ok_or(ErrorKind::NoMinecraftProfile)?;
+    credentials.offline_profile = MinecraftProfile {
+        id: online_profile.id,
+        name: online_profile.name.clone(),
+        ..credentials.offline_profile
+    };
+
+    credentials.upsert(exec).await?;
+
+    Ok(credentials)
+}
+
+/// Exchanges a Microsoft refresh token for Minecraft credentials, without
+/// persisting them. Shared by token login and session renewal.
+#[tracing::instrument(skip(exec))]
+async fn credentials_from_refresh_token(
+    refresh_token: &str,
+    exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
+) -> crate::Result<Credentials> {
+    let oauth_token = oauth_refresh(refresh_token).await?;
+    let (pair, current_date) =
+        DeviceTokenPair::refresh_and_get_device_token(oauth_token.date, exec)
+            .await?;
+
+    let sisu_authorize = sisu_authorize(
+        None,
+        &oauth_token.value.access_token,
+        &pair.token.token,
+        &pair.key,
+        current_date,
+    )
+    .await?;
+
+    let xbox_token = xsts_authorize(
+        sisu_authorize.value,
+        &pair.token.token,
+        &pair.key,
+        sisu_authorize.date,
+    )
+    .await?;
+
+    let minecraft_token = minecraft_token(xbox_token.value).await?;
+
+    Ok(Credentials {
+        offline_profile: MinecraftProfile::default(),
+        access_token: minecraft_token.access_token,
+        refresh_token: oauth_token.value.refresh_token,
+        expires: oauth_token.date
+            + Duration::seconds(oauth_token.value.expires_in as i64),
+        active: true,
+    })
+}
+
 #[derive(Deserialize, Debug)]
 pub struct Credentials {
     /// The offline profile of the user these credentials are for.
@@ -457,12 +618,23 @@ fn needs_refresh(expires: DateTime<Utc>) -> bool {
 }
 
 impl Credentials {
+    /// Whether this is an offline ("cracked") account, which carries no
+    /// Microsoft refresh token and a placeholder access token. Such accounts
+    /// never expire and have no Mojang profile to fetch.
+    pub fn is_cracked(&self) -> bool {
+        self.access_token == "0" && self.refresh_token.is_empty()
+    }
+
     /// Refreshes the authentication tokens for this user if they are expired, or
     /// very close to expiration.
     async fn refresh(
         &mut self,
         exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
     ) -> crate::Result<()> {
+        if self.refresh_token.is_empty() {
+            return Ok(());
+        }
+
         if !needs_refresh(self.expires) {
             return Ok(());
         }
@@ -517,37 +689,16 @@ impl Credentials {
         &mut self,
         exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
     ) -> crate::Result<()> {
-        let oauth_token = oauth_refresh(&self.refresh_token).await?;
-        let (pair, current_date) =
-            DeviceTokenPair::refresh_and_get_device_token(
-                oauth_token.date,
-                exec,
-            )
-            .await?;
+        if self.refresh_token.is_empty() {
+            return Ok(());
+        }
 
-        let sisu_authorize = sisu_authorize(
-            None,
-            &oauth_token.value.access_token,
-            &pair.token.token,
-            &pair.key,
-            current_date,
-        )
-        .await?;
+        let fresh =
+            credentials_from_refresh_token(&self.refresh_token, exec).await?;
 
-        let xbox_token = xsts_authorize(
-            sisu_authorize.value,
-            &pair.token.token,
-            &pair.key,
-            sisu_authorize.date,
-        )
-        .await?;
-
-        let minecraft_token = minecraft_token(xbox_token.value).await?;
-
-        self.access_token = minecraft_token.access_token;
-        self.refresh_token = oauth_token.value.refresh_token;
-        self.expires = oauth_token.date
-            + Duration::seconds(oauth_token.value.expires_in as i64);
+        self.access_token = fresh.access_token;
+        self.refresh_token = fresh.refresh_token;
+        self.expires = fresh.expires;
 
         self.upsert(exec).await?;
 
@@ -590,6 +741,10 @@ impl Credentials {
         &self,
         cache_intent: OnlineProfileCacheIntent,
     ) -> Option<Arc<MinecraftProfile>> {
+        if self.is_cracked() {
+            return None;
+        }
+
         let max_age = cache_intent.max_age();
         let stale_profile = {
             let mut profile_cache = PROFILE_CACHE.lock().await;
@@ -916,12 +1071,13 @@ impl Serialize for Credentials {
                 ),
         };
 
-        let mut ser = serializer.serialize_struct("Credentials", 5)?;
+        let mut ser = serializer.serialize_struct("Credentials", 6)?;
         ser.serialize_field("profile", &*profile)?;
         ser.serialize_field("access_token", &self.access_token)?;
         ser.serialize_field("refresh_token", &self.refresh_token)?;
         ser.serialize_field("expires", &self.expires)?;
         ser.serialize_field("active", &self.active)?;
+        ser.serialize_field("cracked", &self.is_cracked())?;
         ser.end()
     }
 }
@@ -1869,4 +2025,59 @@ fn generate_oauth_challenge() -> String {
 
     let bytes: Vec<u8> = (0..64).map(|_| rng.random::<u8>()).collect();
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn offline_uuid_matches_java_name_uuid() {
+        assert_eq!(
+            offline_uuid("Steve").to_string(),
+            "5627dd98-e6be-3c21-b8a8-e92344183641"
+        );
+        assert_eq!(
+            offline_uuid("Notch").to_string(),
+            "b50ad385-829d-3141-a216-7e7d7539ba7f"
+        );
+    }
+
+    #[test]
+    fn cracked_username_validation() {
+        assert!(validate_cracked_username("Steve_99").is_ok());
+        assert!(validate_cracked_username(" ab ").is_err());
+        assert!(validate_cracked_username("way_too_long_username").is_err());
+        assert!(validate_cracked_username("bad-name").is_err());
+        assert!(validate_cracked_username("bad name").is_err());
+    }
+
+    #[test]
+    fn cracked_detection() {
+        let cracked = Credentials {
+            offline_profile: MinecraftProfile::default(),
+            access_token: "0".to_string(),
+            refresh_token: String::new(),
+            expires: Utc::now(),
+            active: true,
+        };
+        assert!(cracked.is_cracked());
+
+        let premium = Credentials {
+            offline_profile: MinecraftProfile::default(),
+            access_token: "0".to_string(),
+            refresh_token: "M.C123.BAY.token".to_string(),
+            expires: Utc::now(),
+            active: true,
+        };
+        assert!(!premium.is_cracked());
+    }
+
+    #[test]
+    fn access_token_shape_detection() {
+        assert!(is_minecraft_access_token(
+            "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIxIn0.signature"
+        ));
+        assert!(!is_minecraft_access_token("M.C123.BAY.abc*def"));
+    }
 }

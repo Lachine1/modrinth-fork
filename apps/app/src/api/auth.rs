@@ -12,6 +12,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
         .invoke_handler(tauri::generate_handler![
             check_reachable,
             login,
+            login_cracked,
+            login_with_token,
             remove_user,
             get_default_user,
             set_default_user,
@@ -157,6 +159,20 @@ async fn sign_in<R: Runtime>(
 
     window.close()?;
     Ok(SignInOutcome::TimedOut)
+}
+
+/// Add an offline ("cracked") account under `username`, without any
+/// Microsoft or Mojang authentication.
+#[tauri::command]
+pub async fn login_cracked(username: String) -> Result<Credentials> {
+    Ok(minecraft_auth::login_cracked(&username).await?)
+}
+
+/// Add an account from a Microsoft refresh token or a Minecraft services
+/// access token.
+#[tauri::command]
+pub async fn login_with_token(token: String) -> Result<Credentials> {
+    Ok(minecraft_auth::login_with_token(&token).await?)
 }
 
 #[tauri::command]
