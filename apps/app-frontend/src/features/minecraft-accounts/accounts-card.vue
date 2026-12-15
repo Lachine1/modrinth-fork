@@ -1,7 +1,7 @@
 <template>
 	<div
 		v-if="accounts.length === 0"
-		class="card-surface flex flex-col gap-3 bg-button-bg border-surface-5 rounded-xl p-3"
+		class="card-surface flex flex-col gap-3 bg-button-bg border-surface-5 rounded-xl p-3 [box-shadow:var(--shadow-button)]"
 	>
 		<span>{{ formatMessage(messages.notSignedIn) }}</span>
 		<Button type="colored" color="brand" :disabled="loginDisabled" @click="login()">
@@ -12,7 +12,7 @@
 	</div>
 	<Accordion
 		v-else
-		class="card-surface w-full bg-button-bg border-surface-5 rounded-xl overflow-clip"
+		class="card-surface w-full bg-button-bg border-surface-5 rounded-xl overflow-clip [box-shadow:var(--shadow-button)]"
 		button-class="button-base w-full bg-transparent px-3 py-2 border-0 cursor-pointer"
 		:open-by-default="false"
 	>
