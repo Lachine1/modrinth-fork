@@ -59,11 +59,30 @@ jobs:
       - name: Check Tauri plugin ACLs
         run: node scripts/check-tauri-acl.mjs
 
+      - name: Check how far behind modrinth/code main
+        shell: bash
+        continue-on-error: true
+        run: |
+          git fetch --no-tags https://github.com/modrinth/code.git main:refs/remotes/upstream/main
+          UPSTREAM_SHA="$(git rev-parse --short refs/remotes/upstream/main)"
+          BEHIND="$(git rev-list --count HEAD..refs/remotes/upstream/main)"
+          {
+            echo "UPSTREAM_SHA=${UPSTREAM_SHA}"
+            echo "UPSTREAM_BEHIND=${BEHIND}"
+          } >> "$GITHUB_ENV"
+          echo "modrinth/code main is at ${UPSTREAM_SHA}; commits not in this build: ${BEHIND}"
+
       - name: Set application version
         shell: bash
         run: |
           set -euo pipefail
-          BASE_VERSION="$(git describe --tags --abbrev=0 --match 'v*' | sed 's/^v//')"
+          # Base version = newest upstream tag (never one of our own -fork.N tags)
+          if git rev-parse --verify -q refs/remotes/upstream/main >/dev/null; then
+            TAG="$(git describe --tags --abbrev=0 --match 'v*' refs/remotes/upstream/main)"
+          else
+            TAG="$(git describe --tags --abbrev=0 --match 'v*')"
+          fi
+          BASE_VERSION="$(echo "${TAG}" | sed -E 's/^v//; s/-fork\.[0-9]+$//')"
           VERSION="${BASE_VERSION}-fork.${GITHUB_RUN_NUMBER}"
           {
             echo "BASE_VERSION=${BASE_VERSION}"
@@ -88,21 +107,18 @@ jobs:
           grep -m1 '"version"' apps/app-frontend/package.json
           grep -Hm1 '^version' apps/app/Cargo.toml packages/app-lib/Cargo.toml
 
-      - name: Check how far behind modrinth/code main
-        shell: bash
-        continue-on-error: true
-        run: |
-          git fetch --no-tags https://github.com/modrinth/code.git main:refs/remotes/upstream/main
-          UPSTREAM_SHA="$(git rev-parse --short refs/remotes/upstream/main)"
-          BEHIND="$(git rev-list --count HEAD..refs/remotes/upstream/main)"
-          {
-            echo "UPSTREAM_SHA=${UPSTREAM_SHA}"
-            echo "UPSTREAM_BEHIND=${BEHIND}"
-          } >> "$GITHUB_ENV"
-          echo "modrinth/code main is at ${UPSTREAM_SHA}; commits not in this build: ${BEHIND}"
-
       - name: Build Windows installer
-        run: pnpm --filter=@modrinth/app run tauri build --bundles nsis
+        shell: bash
+        run: |
+          # Gradle (invoked from packages/app-lib/build.rs) occasionally times out
+          # connecting to its single-use daemon on CI runners; retry the build.
+          for attempt in 1 2 3; do
+            echo "=== Build attempt ${attempt} ==="
+            pnpm --filter=@modrinth/app run tauri build --bundles nsis && exit 0
+            echo "=== Build attempt ${attempt} failed; retrying ==="
+            sleep 10
+          done
+          exit 1
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

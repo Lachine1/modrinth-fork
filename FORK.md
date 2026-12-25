@@ -64,8 +64,8 @@ app frontend) now use `color="brand"`.
   installer (`pnpm --filter=@modrinth/app run tauri build --bundles nsis`) on
   GitHub-hosted `windows-latest` and publishes it to GitHub Releases on every
   push to `fork/red-noads-cracked` (or via `workflow_dispatch`).
-  - Version: `<latest v* tag>-fork.<run_number>`, released under tag
-    `v<version>`.
+  - Version: `<latest upstream v* tag>-fork.<run_number>` (e.g.
+    `0.24.2-fork.2`), released under tag `v<version>`.
   - Uses `packages/app-lib/.env.prod` (production Modrinth API) and the stock
     `apps/app/tauri.conf.json` (identifier `ModrinthApp`, product name
     `Modrinth App`, NSIS `installMode: currentUser`), so the installer
