@@ -55,6 +55,11 @@ app frontend) now use `color="brand"`.
 
 ## Windows builds and releases
 
+- Tauri plugin ACLs are generated from `apps/app/build.rs`: a command added to a
+  plugin's `invoke_handler` in `apps/app/src/api/**` must also be listed in that
+  plugin's `InlinedPlugin::new().commands(&[...])` or the app rejects it at
+  runtime with `Command plugin:<name>|<command> not allowed by ACL`.
+  `scripts/check-tauri-acl.mjs` checks this (run by the release workflow).
 - `.github/workflows/fork-windows-release.yml` builds the Windows x64 NSIS
   installer (`pnpm --filter=@modrinth/app run tauri build --bundles nsis`) on
   GitHub-hosted `windows-latest` and publishes it to GitHub Releases on every

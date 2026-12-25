@@ -56,6 +56,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check Tauri plugin ACLs
+        run: node scripts/check-tauri-acl.mjs
+
       - name: Set application version
         shell: bash
         run: |

@@ -14,6 +14,8 @@ fn main() {
                     .commands(&[
                         "check_reachable",
                         "login",
+                        "login_cracked",
+                        "login_with_token",
                         "remove_user",
                         "get_default_user",
                         "set_default_user",
