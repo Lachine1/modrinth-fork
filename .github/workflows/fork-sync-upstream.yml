@@ -1,0 +1,125 @@
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  sync:
+    name: Merge modrinth/code main into fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+      actions: write
+    steps:
+      - name: Check out fork branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: fork/red-noads-cracked
+          fetch-depth: 0
+          token: ${{ github.token }}
+
+      - name: Fetch upstream
+        id: upstream
+        shell: bash
+        run: |
+          git remote add upstream https://github.com/modrinth/code.git 2>/dev/null || true
+          git fetch --no-tags upstream main
+          UPSTREAM_SHA="$(git rev-parse --short upstream/main)"
+          BEHIND="$(git rev-list --count HEAD..upstream/main)"
+          {
+            echo "UPSTREAM_SHA=${UPSTREAM_SHA}"
+            echo "BEHIND=${BEHIND}"
+          } >> "$GITHUB_ENV"
+          if [ "$BEHIND" -gt 0 ]; then
+            echo "behind=true" >> "$GITHUB_OUTPUT"
+            echo "Upstream has ${BEHIND} new commit(s) (${UPSTREAM_SHA})"
+          else
+            echo "behind=false" >> "$GITHUB_OUTPUT"
+            echo "Fork is up to date with modrinth/code main (${UPSTREAM_SHA})"
+          fi
+
+      - name: Merge upstream
+        id: merge
+        if: steps.upstream.outputs.behind == 'true'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git merge --no-edit upstream/main; then
+            echo "status=clean" >> "$GITHUB_OUTPUT"
+            echo "Merged upstream ${UPSTREAM_SHA} cleanly"
+          else
+            echo "status=conflict" >> "$GITHUB_OUTPUT"
+            echo "Merge of upstream ${UPSTREAM_SHA} conflicted on:"
+            git diff --name-only --diff-filter=U | tee conflict-files.txt
+            git merge --abort || true
+          fi
+
+      - name: Push merged branch
+        if: steps.merge.outputs.status == 'clean'
+        shell: bash
+        run: git push origin HEAD:fork/red-noads-cracked
+
+      - name: Trigger Windows release build
+        if: steps.merge.outputs.status == 'clean'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run fork-windows-release.yml --ref fork/red-noads-cracked
+
+      - name: Close resolved upstream sync issues
+        if: steps.merge.outputs.status == 'clean'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for number in $(gh issue list --state open --search 'Upstream sync: merge modrinth/code main in:title' --json number --jq '.[].number'); do
+            gh issue close "${number}" --comment "Resolved: modrinth/code main ${UPSTREAM_SHA} merged into the fork and a new release build was triggered."
+          done
+
+      - name: Upload conflict file list
+        if: steps.merge.outputs.status == 'conflict'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: upstream-sync-conflict
+          path: conflict-files.txt
+          if-no-files-found: ignore
+
+      - name: Open issue on conflict
+        if: steps.merge.outputs.status == 'conflict'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          EXISTING="$(gh issue list --state open --search 'Upstream sync: merge modrinth/code main in:title' --json number --jq '.[0].number // empty')"
+          if [ -n "${EXISTING}" ]; then
+            echo "Issue #${EXISTING} already tracks the upstream sync conflict; not opening another one."
+            exit 0
+          fi
+          {
+            echo "Automatic merge of modrinth/code main (${UPSTREAM_SHA}) into fork/red-noads-cracked failed with conflicts."
+            echo ""
+            echo "Upstream commits not yet in the fork: ${BEHIND}"
+            echo ""
+            echo "Conflicted files:"
+            echo ""
+            sed 's/^/- /' conflict-files.txt
+            echo ""
+            echo "Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo ""
+            echo "To resolve: fetch upstream, merge upstream/main, keep the fork changes (no ads, cracked/token login, red accent), then push to fork/red-noads-cracked."
+          } > issue-body.md
+          gh issue create \
+            --title "Upstream sync: merge modrinth/code main (${UPSTREAM_SHA}) conflicts" \
+            --body-file issue-body.md
+          exit 1

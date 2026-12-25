@@ -1,0 +1,137 @@
+name: Fork Windows release
+
+on:
+  push:
+    branches:
+      - fork/red-noads-cracked
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  SQLX_OFFLINE: 'true'
+  # Public (publishable) Stripe key, same value modrinth/code's own CI uses
+  VITE_STRIPE_PUBLISHABLE_KEY: pk_live_51JbFxJJygY5LJFfKLVVldb10HlLt24p421OWRsTOWc5sXYFOnFUXWieSc6HD3PHo25ktx8db1WcHr36XGFvZFVUz00V9ixrCs5
+
+permissions: {}
+
+jobs:
+  build-windows:
+    name: Build Windows installer and publish release
+    runs-on: windows-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          rustflags: ''
+          build-warnings: ''
+          cache: true
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Setup Java
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Set application version
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE_VERSION="$(git describe --tags --abbrev=0 --match 'v*' | sed 's/^v//')"
+          VERSION="${BASE_VERSION}-fork.${GITHUB_RUN_NUMBER}"
+          {
+            echo "BASE_VERSION=${BASE_VERSION}"
+            echo "VERSION=${VERSION}"
+          } >> "$GITHUB_ENV"
+          echo "Building Modrinth App ${VERSION} (upstream base v${BASE_VERSION})"
+
+          node -e '
+          const fs = require("fs");
+          const path = "apps/app-frontend/package.json";
+          const pkg = JSON.parse(fs.readFileSync(path, "utf8"));
+          pkg.version = process.argv[1];
+          fs.writeFileSync(path, JSON.stringify(pkg, null, 2) + "\n");
+          ' "${VERSION}"
+
+          for toml in apps/app/Cargo.toml packages/app-lib/Cargo.toml; do
+            sed -i -E "0,/^version = \".*\"/s//version = \"${VERSION}\"/" "$toml"
+          done
+
+          cp packages/app-lib/.env.prod packages/app-lib/.env
+
+          grep -m1 '"version"' apps/app-frontend/package.json
+          grep -Hm1 '^version' apps/app/Cargo.toml packages/app-lib/Cargo.toml
+
+      - name: Check how far behind modrinth/code main
+        shell: bash
+        continue-on-error: true
+        run: |
+          git fetch --no-tags https://github.com/modrinth/code.git main:refs/remotes/upstream/main
+          UPSTREAM_SHA="$(git rev-parse --short refs/remotes/upstream/main)"
+          BEHIND="$(git rev-list --count HEAD..refs/remotes/upstream/main)"
+          {
+            echo "UPSTREAM_SHA=${UPSTREAM_SHA}"
+            echo "UPSTREAM_BEHIND=${BEHIND}"
+          } >> "$GITHUB_ENV"
+          echo "modrinth/code main is at ${UPSTREAM_SHA}; commits not in this build: ${BEHIND}"
+
+      - name: Build Windows installer
+        run: pnpm --filter=@modrinth/app run tauri build --bundles nsis
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Modrinth-App-${{ env.VERSION }}-windows-x64
+          path: target/release/bundle/nsis/Modrinth App_*-setup.exe
+          if-no-files-found: error
+
+      - name: Write release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "**Modrinth App ${VERSION}** - fork build: no ads, cracked (offline) accounts, login with a Microsoft refresh token or Minecraft access token, red accent."
+            echo ""
+            echo "- Upstream base: modrinth/code v${BASE_VERSION}"
+            echo "- modrinth/code main at build time: ${UPSTREAM_SHA:-unknown} (commits not in this build: ${UPSTREAM_BEHIND:-unknown})"
+            echo "- Fork commit: ${GITHUB_SHA}"
+            echo "- Installer: Modrinth App_${VERSION}_x64-setup.exe (Windows x64, NSIS)"
+            echo ""
+            echo "**Swap-in install:** run the setup exe. It uses the same app identity (ModrinthApp / Modrinth App) as the official installer, detects an existing Modrinth App install and replaces it in place. Your instances, accounts and settings in %APPDATA%/ModrinthApp are kept."
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: Create GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${VERSION}" \
+            "target/release/bundle/nsis/Modrinth App_${VERSION}_x64-setup.exe" \
+            --title "Modrinth App ${VERSION}" \
+            --notes-file release-notes.md \
+            --target "$GITHUB_SHA" \
+            --latest

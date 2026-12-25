@@ -23,6 +23,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             get_ads_personalization,
             get_ads_debug_state,
             report_ads_debug_state,
+            set_ads_filled,
+            open_ads_placeholder,
         ])
         .build()
 }
@@ -144,5 +146,22 @@ pub async fn report_ads_debug_state<R: Runtime>(
     debug_state: serde_json::Value,
 ) -> crate::api::Result<()> {
     let _ = (&app, debug_state);
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn set_ads_filled<R: Runtime>(
+    app: tauri::AppHandle<R>,
+    filled: bool,
+) -> crate::api::Result<()> {
+    let _ = (&app, filled);
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn open_ads_placeholder<R: Runtime>(
+    app: tauri::AppHandle<R>,
+) -> crate::api::Result<()> {
+    let _ = &app;
     Ok(())
 }

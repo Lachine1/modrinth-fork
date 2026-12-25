@@ -1,7 +1,7 @@
 <template>
 	<div
 		v-if="accounts.length === 0"
-		class="card-surface flex flex-col gap-3 bg-button-bg border-surface-5 rounded-xl p-3 mt-2"
+		class="card-surface flex flex-col gap-3 bg-button-bg border-surface-5 rounded-xl p-3 shadow-none"
 	>
 		<span>{{ formatMessage(messages.notSignedIn) }}</span>
 		<Button type="colored" color="brand" :disabled="loginDisabled" @click="login()">
@@ -9,235 +9,119 @@
 			<SpinnerIcon v-else class="animate-spin" />
 			{{ formatMessage(messages.signInToMinecraft) }}
 		</Button>
-		<div class="flex flex-col gap-2">
-			<Button
-				v-if="!showCrackedForm"
-				class="w-full !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)]"
-				@click="showCrackedForm = true"
-			>
-				<UserIcon />
-				{{ formatMessage(messages.addCrackedAccount) }}
-			</Button>
-			<div v-else class="flex flex-col gap-2">
-				<Input
-					v-model="crackedUsername"
-					type="text"
-					:maxlength="16"
-					:placeholder="formatMessage(messages.crackedUsernamePlaceholder)"
-					wrapper-class="w-full"
-					@keyup.enter="addCrackedAccount"
-				/>
-				<Button
-					type="colored"
-					color="brand"
-					class="w-full"
-					:disabled="crackedBusy || crackedUsername.trim().length < 3"
-					@click="addCrackedAccount"
-				>
-					<SpinnerIcon v-if="crackedBusy" class="animate-spin" />
-					{{ formatMessage(messages.addCrackedAccount) }}
-				</Button>
-				<p class="m-0 text-xs text-secondary">
-					{{ formatMessage(messages.crackedDescription) }}
-				</p>
-			</div>
-			<Button
-				v-if="!showTokenForm"
-				class="w-full !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)]"
-				@click="showTokenForm = true"
-			>
-				<PlusIcon />
-				{{ formatMessage(messages.addTokenAccount) }}
-			</Button>
-			<div v-else class="flex flex-col gap-2">
-				<Input
-					v-model="tokenValue"
-					type="password"
-					autocomplete="off"
-					:placeholder="formatMessage(messages.tokenPlaceholder)"
-					wrapper-class="w-full"
-					@keyup.enter="addTokenAccount"
-				/>
-				<Button
-					type="colored"
-					color="brand"
-					class="w-full"
-					:disabled="tokenBusy || tokenValue.trim().length === 0"
-					@click="addTokenAccount"
-				>
-					<SpinnerIcon v-if="tokenBusy" class="animate-spin" />
-					{{ formatMessage(messages.addTokenAccount) }}
-				</Button>
-				<p class="m-0 text-xs text-secondary">
-					{{ formatMessage(messages.tokenDescription) }}
-				</p>
-			</div>
-		</div>
+		<Button
+			class="w-full !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)]"
+			@click="openAltLogin('cracked')"
+		>
+			<UserIcon />
+			{{ formatMessage(messages.addCrackedAccount) }}
+		</Button>
+		<Button
+			class="w-full !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)]"
+			@click="openAltLogin('token')"
+		>
+			<KeyIcon />
+			{{ formatMessage(messages.addTokenAccount) }}
+		</Button>
 	</div>
-	<Accordion
+	<TeleportOverflowMenu
 		v-else
-		class="card-surface w-full mt-2 bg-button-bg border-surface-5 rounded-xl overflow-clip"
-		button-class="w-full cursor-pointer border-0 bg-transparent px-3 py-2 transition-[filter,transform] hover:brightness-[--hover-brightness] focus-visible:brightness-[--hover-brightness] active:scale-95"
-		:open-by-default="false"
+		:label="formatMessage(commonMessages.switchAccountButton)"
+		:options="menuOptions"
+		:icon-only="false"
+		type="quiet"
+		placement="bottom"
+		match-trigger-width
+		class="card-surface !h-auto w-full !justify-start gap-2 rounded-xl !border border-surface-5 !bg-button-bg !px-3 !py-2 text-left shadow-none"
+		@open="open = true"
+		@close="open = false"
 	>
-		<template #title>
-			<div class="flex gap-2 w-full min-w-0">
-				<Avatar
-					size="36px"
-					:src="
-						selectedAccount
-							? avatarUrl
-							: 'https://launcher-files.modrinth.com/assets/steve_head.png'
-					"
-				/>
-				<div class="flex flex-col items-start w-full min-w-0">
-					<span class="truncate w-full text-left">{{
-						selectedAccount ? selectedAccount.profile.name : formatMessage(messages.selectAccount)
-					}}</span>
-					<span class="text-secondary text-xs">{{ formatMessage(messages.minecraftAccount) }}</span>
-				</div>
-			</div>
-		</template>
-		<div class="bg-button-bg pt-1 pb-2 border-0 border-t border-surface-5">
-			<template v-if="accounts.length > 0">
-				<div v-for="account in accounts" :key="account.profile.id" class="flex gap-1 items-center">
-					<button
-						class="flex min-w-0 flex-shrink flex-grow cursor-pointer items-center gap-2 overflow-clip border-0 bg-transparent p-2 transition-[filter,transform] hover:brightness-[--hover-brightness] focus-visible:brightness-[--hover-brightness] active:scale-95"
-						@click="setAccount(account)"
-					>
-						<RadioButtonCheckedIcon
-							v-if="selectedAccount && selectedAccount.profile.id === account.profile.id"
-							class="w-5 h-5 text-brand shrink-0"
-						/>
-						<RadioButtonIcon v-else class="w-5 h-5 text-secondary shrink-0" />
-						<Avatar :src="getAccountAvatarUrl(account)" size="24px" />
-						<p
-							class="m-0 truncate min-w-0"
-							:class="
-								selectedAccount && selectedAccount.profile.id === account.profile.id
-									? 'text-contrast font-semibold'
-									: 'text-primary'
-							"
-						>
-							{{ account.profile.name }}
-						</p>
-						<span
-							v-if="account.cracked"
-							v-tooltip="formatMessage(messages.crackedDescription)"
-							class="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-secondary bg-surface-3"
-						>
-							{{ formatMessage(messages.crackedBadge) }}
-						</span>
-					</button>
-					<IconButton
-						v-tooltip="formatMessage(messages.removeAccount)"
-						type="quiet"
-						color="red"
-						:label="formatMessage(messages.removeAccount)"
-						class="mr-2 !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)] hover:!bg-red focus-visible:!bg-red hover:!text-[var(--color-accent-contrast)] focus-visible:!text-[var(--color-accent-contrast)]"
-						@click="logout(account.profile.id)"
-					>
-						<TrashIcon />
-					</IconButton>
-				</div>
-			</template>
-			<div class="flex flex-col gap-2 px-2 pt-2">
-				<Button
-					v-if="accounts.length > 0"
-					class="w-full !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)]"
-					:disabled="loginDisabled"
-					@click="login()"
+		<Avatar size="36px" :src="selectedAccount ? avatarUrl : STEVE_HEAD" />
+		<span class="flex w-full min-w-0 flex-col items-start">
+			<span class="flex w-full min-w-0 items-center gap-1.5 text-left text-contrast">
+				<span class="min-w-0 truncate">{{
+					selectedAccount ? selectedAccount.profile.name : formatMessage(messages.selectAccount)
+				}}</span>
+				<span
+					v-if="selectedAccount?.cracked"
+					v-tooltip="formatMessage(messages.crackedDescription)"
+					class="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-secondary bg-surface-3"
 				>
-					<PlusIcon />
-					{{ formatMessage(messages.addAccount) }}
-				</Button>
-				<div class="flex flex-col gap-2">
-					<Button
-						v-if="!showCrackedForm"
-						class="w-full !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)]"
-						@click="showCrackedForm = true"
-					>
-						<UserIcon />
-						{{ formatMessage(messages.addCrackedAccount) }}
-					</Button>
-					<div v-else class="flex flex-col gap-2">
-						<Input
-							v-model="crackedUsername"
-							type="text"
-							:maxlength="16"
-							:placeholder="formatMessage(messages.crackedUsernamePlaceholder)"
-							wrapper-class="w-full"
-							@keyup.enter="addCrackedAccount"
-						/>
-						<Button
-							type="colored"
-							color="brand"
-							class="w-full"
-							:disabled="crackedBusy || crackedUsername.trim().length < 3"
-							@click="addCrackedAccount"
-						>
-							<SpinnerIcon v-if="crackedBusy" class="animate-spin" />
-							{{ formatMessage(messages.addCrackedAccount) }}
-						</Button>
-						<p class="m-0 text-xs text-secondary">
-							{{ formatMessage(messages.crackedDescription) }}
-						</p>
-					</div>
-					<Button
-						v-if="!showTokenForm"
-						class="w-full !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)]"
-						@click="showTokenForm = true"
-					>
-						<PlusIcon />
-						{{ formatMessage(messages.addTokenAccount) }}
-					</Button>
-					<div v-else class="flex flex-col gap-2">
-						<Input
-							v-model="tokenValue"
-							type="password"
-							autocomplete="off"
-							:placeholder="formatMessage(messages.tokenPlaceholder)"
-							wrapper-class="w-full"
-							@keyup.enter="addTokenAccount"
-						/>
-						<Button
-							type="colored"
-							color="brand"
-							class="w-full"
-							:disabled="tokenBusy || tokenValue.trim().length === 0"
-							@click="addTokenAccount"
-						>
-							<SpinnerIcon v-if="tokenBusy" class="animate-spin" />
-							{{ formatMessage(messages.addTokenAccount) }}
-						</Button>
-						<p class="m-0 text-xs text-secondary">
-							{{ formatMessage(messages.tokenDescription) }}
-						</p>
-					</div>
-				</div>
-			</div>
-		</div>
-	</Accordion>
+					{{ formatMessage(messages.crackedBadge) }}
+				</span>
+			</span>
+			<span class="text-xs font-normal text-secondary">{{
+				formatMessage(messages.minecraftAccount)
+			}}</span>
+		</span>
+		<ChevronDownIcon
+			class="ml-auto shrink-0 text-secondary transition-transform duration-150"
+			:class="{ 'rotate-180': open }"
+			aria-hidden="true"
+		/>
+		<template v-for="account in accounts" :key="account.profile.id" #[accountOptionId(account)]>
+			<Avatar :src="getAccountAvatarUrl(account)" size="24px" />
+			<span class="truncate">{{ account.profile.name }}</span>
+		</template>
+	</TeleportOverflowMenu>
+	<NewModal ref="altLoginModal" :header="altLoginHeader" max-width="440px">
+		<form class="flex flex-col gap-3" @submit.prevent="submitAltLogin">
+			<Input
+				v-if="altLoginMode === 'cracked'"
+				v-model="crackedUsername"
+				type="text"
+				:maxlength="16"
+				:placeholder="formatMessage(messages.crackedUsernamePlaceholder)"
+				wrapper-class="w-full"
+			/>
+			<Input
+				v-else
+				v-model="tokenValue"
+				type="password"
+				autocomplete="off"
+				:placeholder="formatMessage(messages.tokenPlaceholder)"
+				wrapper-class="w-full"
+			/>
+			<p class="m-0 text-xs text-secondary">
+				{{
+					altLoginMode === 'cracked'
+						? formatMessage(messages.crackedDescription)
+						: formatMessage(messages.tokenDescription)
+				}}
+			</p>
+			<Button
+				type="colored"
+				color="brand"
+				native-type="submit"
+				:disabled="altLoginBusy || !altLoginValid"
+			>
+				<SpinnerIcon v-if="altLoginBusy" class="animate-spin" />
+				{{ altLoginHeader }}
+			</Button>
+		</form>
+	</NewModal>
 </template>
 
 <script setup lang="ts">
 import {
+	ChevronDownIcon,
+	KeyIcon,
 	LogInIcon,
 	PlusIcon,
-	RadioButtonCheckedIcon,
-	RadioButtonIcon,
 	SpinnerIcon,
-	TrashIcon,
 	UserIcon,
+	XIcon,
 } from '@modrinth/assets'
 import {
-	Accordion,
 	Avatar,
 	Button,
+	type ButtonMenuOption,
+	commonMessages,
 	defineMessages,
-	IconButton,
 	injectNotificationManager,
 	Input,
+	NewModal,
+	TeleportOverflowMenu,
 	useVIntl,
 } from '@modrinth/ui'
 import type { Ref } from 'vue'
@@ -273,18 +157,23 @@ type MinecraftCredential = {
 	cracked?: boolean
 }
 
+const STEVE_HEAD = 'https://launcher-files.modrinth.com/assets/steve_head.png'
+
 const accounts: Ref<MinecraftCredential[]> = ref([])
+const open = ref(false)
+
 const loginDisabled = ref(false)
-const showCrackedForm = ref(false)
-const showTokenForm = ref(false)
-const crackedUsername = ref('')
-const crackedBusy = ref(false)
-const tokenValue = ref('')
-const tokenBusy = ref(false)
 const defaultUser = ref<string | undefined>()
 const equippedSkin = ref<Skin | null>(null)
 const equippedHeadUrl = ref<string>()
 let headRequest = 0
+let skinRequest = 0
+
+const altLoginModal = ref<InstanceType<typeof NewModal>>()
+const altLoginMode = ref<'cracked' | 'token'>('cracked')
+const crackedUsername = ref('')
+const tokenValue = ref('')
+const altLoginBusy = ref(false)
 
 async function updateHeadUrl(skin: Skin | null) {
 	const request = ++headRequest
@@ -296,26 +185,39 @@ async function updateHeadUrl(skin: Skin | null) {
 
 onUnmounted(() => {
 	headRequest++
+	skinRequest++
 })
 
-async function refreshValues() {
+async function refreshAccounts() {
 	defaultUser.value = await get_default_user().catch(handleError)
 	const userList = await users().catch(handleError)
 	accounts.value = Array.isArray(userList) ? [...userList] : []
 	accounts.value.sort((a, b) => (a.profile?.name ?? '').localeCompare(b.profile?.name ?? ''))
+}
 
+/** Fetching skins can wait on Mojang for a long time when offline, so the card never blocks on it. */
+async function refreshEquippedSkin() {
+	const request = ++skinRequest
 	try {
 		const skins = await get_available_skins()
+		if (request !== skinRequest) return
 		equippedSkin.value = skins.find((skin) => skin.is_equipped) ?? null
 
 		await updateHeadUrl(equippedSkin.value)
 	} catch {
+		if (request !== skinRequest) return
 		equippedSkin.value = null
 		void updateHeadUrl(null)
 	}
 }
 
+async function refreshValues() {
+	await refreshAccounts()
+	await refreshEquippedSkin()
+}
+
 async function setEquippedSkin(skin: Skin) {
+	skinRequest++
 	equippedSkin.value = skin
 
 	try {
@@ -337,7 +239,8 @@ defineExpose({
 	loginDisabled,
 })
 
-await refreshValues()
+await refreshAccounts()
+void refreshEquippedSkin()
 
 const selectedAccount = computed(() =>
 	accounts.value.find((account) => account.profile.id === defaultUser.value),
@@ -354,8 +257,55 @@ const avatarUrl = computed(() => {
 	if (selectedAccount.value?.profile?.id) {
 		return `https://mc-heads.net/avatar/${selectedAccount.value.profile.id}/128`
 	}
-	return 'https://launcher-files.modrinth.com/assets/steve_head.png'
+	return STEVE_HEAD
 })
+
+function isSelected(account: MinecraftCredential) {
+	return selectedAccount.value?.profile.id === account.profile.id
+}
+
+function accountOptionId(account: MinecraftCredential) {
+	return `account-${account.profile.id}`
+}
+
+const menuOptions = computed<ButtonMenuOption[]>(() => [
+	...accounts.value.map((account) => ({
+		id: accountOptionId(account),
+		label: account.cracked
+			? `${account.profile.name} · ${formatMessage(messages.crackedBadge)}`
+			: account.profile.name,
+		selected: isSelected(account),
+		action: () => {
+			if (!isSelected(account)) void setAccount(account)
+		},
+		trailingAction: {
+			label: formatMessage(messages.removeAccount),
+			icon: XIcon,
+			color: 'red' as const,
+			action: () => void logout(account.profile.id),
+		},
+	})),
+	{ type: 'divider' },
+	{
+		id: 'add-account',
+		label: formatMessage(messages.addAccount),
+		icon: PlusIcon,
+		disabled: loginDisabled.value,
+		action: () => void login(),
+	},
+	{
+		id: 'add-cracked-account',
+		label: formatMessage(messages.addCrackedAccount),
+		icon: UserIcon,
+		action: () => openAltLogin('cracked'),
+	},
+	{
+		id: 'add-token-account',
+		label: formatMessage(messages.addTokenAccount),
+		icon: KeyIcon,
+		action: () => openAltLogin('token'),
+	},
+])
 
 function getAccountAvatarUrl(account: MinecraftCredential) {
 	if (
@@ -388,30 +338,43 @@ async function login() {
 	loginDisabled.value = false
 }
 
-async function addCrackedAccount() {
-	crackedBusy.value = true
-	const credentials = await login_cracked(crackedUsername.value.trim()).catch(handleError)
+const altLoginHeader = computed(() =>
+	altLoginMode.value === 'cracked'
+		? formatMessage(messages.addCrackedAccount)
+		: formatMessage(messages.addTokenAccount),
+)
 
-	if (credentials) {
-		crackedUsername.value = ''
-		showCrackedForm.value = false
-		await setAccount(credentials)
-	}
+const altLoginValid = computed(() =>
+	altLoginMode.value === 'cracked'
+		? crackedUsername.value.trim().length >= 3
+		: tokenValue.value.trim().length > 0,
+)
 
-	crackedBusy.value = false
+function openAltLogin(mode: 'cracked' | 'token') {
+	altLoginMode.value = mode
+	altLoginModal.value?.show()
 }
 
-async function addTokenAccount() {
-	tokenBusy.value = true
-	const credentials = await login_with_token(tokenValue.value.trim()).catch(handleError)
+async function submitAltLogin() {
+	if (!altLoginValid.value || altLoginBusy.value) return
 
-	if (credentials) {
-		tokenValue.value = ''
-		showTokenForm.value = false
-		await setAccount(credentials)
+	altLoginBusy.value = true
+	try {
+		const loggedIn = await (
+			altLoginMode.value === 'cracked'
+				? login_cracked(crackedUsername.value.trim())
+				: login_with_token(tokenValue.value.trim())
+		).catch(handleError)
+
+		if (loggedIn) {
+			crackedUsername.value = ''
+			tokenValue.value = ''
+			altLoginModal.value?.hide()
+			await setAccount(loggedIn)
+		}
+	} finally {
+		altLoginBusy.value = false
 	}
-
-	tokenBusy.value = false
 }
 
 async function logout(id: string) {

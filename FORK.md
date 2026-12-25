@@ -52,3 +52,25 @@ themes; `--color-green` itself is untouched so semantic success states stay
 green). Primary call-to-action buttons that hard-coded `color="green"`
 (play/install/update-all/save/confirm across `packages/ui` layouts and the
 app frontend) now use `color="brand"`.
+
+## Windows builds and releases
+
+- `.github/workflows/fork-windows-release.yml` builds the Windows x64 NSIS
+  installer (`pnpm --filter=@modrinth/app run tauri build --bundles nsis`) on
+  GitHub-hosted `windows-latest` and publishes it to GitHub Releases on every
+  push to `fork/red-noads-cracked` (or via `workflow_dispatch`).
+  - Version: `<latest v* tag>-fork.<run_number>`, released under tag
+    `v<version>`.
+  - Uses `packages/app-lib/.env.prod` (production Modrinth API) and the stock
+    `apps/app/tauri.conf.json` (identifier `ModrinthApp`, product name
+    `Modrinth App`, NSIS `installMode: currentUser`), so the installer
+    recognises an existing Modrinth App install and replaces it in place. App
+    data in `%APPDATA%/ModrinthApp` is kept.
+  - The stock config does not enable Tauri's `updater` feature or updater
+    artifacts (the fork does not have Modrinth's updater signing key), so the
+    in-app updater is disabled; update by running a newer setup exe.
+- `.github/workflows/fork-sync-upstream.yml` runs daily (05:00 UTC): it fetches
+  `modrinth/code` `main`, merges it into `fork/red-noads-cracked`, pushes the
+  branch, and triggers a new Windows release build. If the merge conflicts it
+  aborts, uploads the conflicted file list, and opens an issue instead of
+  pushing.
