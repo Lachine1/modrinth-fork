@@ -51,17 +51,16 @@ impl DBPayoutRestriction {
     }
 
     /// Soft-restricts payouts for a user. If the user already has any payout
-    /// restriction, the write does nothing. Returns `true` if the soft
+    /// restriction, or is exempt, the write does nothing. Returns `true` if the soft
     /// restriction was applied.
     pub async fn soft_restrict<'a, E>(
         user_id: DBUserId,
+        why: PayoutRestrictionReason,
         exec: E,
     ) -> Result<bool>
     where
         E: crate::database::Executor<'a, Database = sqlx::Postgres>,
     {
-        let why = PayoutRestrictionReason::RestrictedCountry;
-
         let result = sqlx::query!(
             r#"
             INSERT INTO payout_restrictions (user_id, restriction, why)
@@ -95,7 +94,8 @@ impl DBPayoutRestriction {
             VALUES ($1, $2, $3)
             ON CONFLICT (user_id) DO UPDATE
             SET restriction = EXCLUDED.restriction,
-                why = EXCLUDED.why
+                why = EXCLUDED.why,
+                updated_at = now()
             "#,
             user_id as DBUserId,
             restriction.as_str(),
